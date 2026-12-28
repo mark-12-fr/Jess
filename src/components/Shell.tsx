@@ -16,6 +16,7 @@ const NAV = [
   { href: "/history", label: "Conversation History" },
   { href: "/reports", label: "Performance Reports" },
   { href: "/settings", label: "Settings" },
+  { href: "/guide", label: "How to Use" },
 ];
 const TABS = NAV.filter((n) => n.icon);
 const MORE = NAV.filter((n) => !n.icon);
