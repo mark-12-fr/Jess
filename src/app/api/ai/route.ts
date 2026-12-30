@@ -2,10 +2,17 @@ import { buildPrompt } from "@/lib/ai/prompts";
 import { AiError, generate, providerStatus } from "@/lib/ai/provider";
 import { outputs, requestSchema } from "@/lib/ai/schemas";
 
-/** This app has no login, so only answer requests that come from this machine's own pages. */
+/** Set by Vercel: the production domain, the branch domain and the deployment's own address. */
+const vercelHosts = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_URL,
+].filter((host): host is string => Boolean(host));
+
+/** This app has no login, so only answer requests that come from the app's own pages. */
 function blocked(request: Request) {
   const host = request.headers.get("host") ?? "";
-  const allowed = (process.env.ALLOWED_HOSTS || "localhost,127.0.0.1").split(",");
+  const allowed = (process.env.ALLOWED_HOSTS || "localhost,127.0.0.1").split(",").concat(vercelHosts);
   if (!allowed.includes(host.replace(/:\d+$/, ""))) return true;
   const origin = request.headers.get("origin");
   return Boolean(origin) && new URL(origin!).host !== host;
