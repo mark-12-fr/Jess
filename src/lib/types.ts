@@ -32,7 +32,6 @@ export interface Workspace {
   senderName: string;
   companyName: string;
   offerings: string;
-  proof: string;
 }
 
 export interface Client {

@@ -130,7 +130,6 @@ const workspace = z.object({
   senderName: text(100),
   companyName: text(200),
   offerings: text(6000),
-  proof: text(4000),
 });
 
 const turns = z.array(z.object({ role: z.enum(["client", "employee"]), text: required(6000) })).max(80);

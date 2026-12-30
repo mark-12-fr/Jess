@@ -48,9 +48,6 @@ export default function Settings() {
           <Field label="Products and services" wide>
             <textarea className="input" rows={5} maxLength={6000} value={ws.offerings} onChange={(e) => set({ offerings: e.target.value })} />
           </Field>
-          <Field label="Real proof points (case studies, results, certifications)" wide>
-            <textarea className="input" rows={3} maxLength={4000} value={ws.proof} onChange={(e) => set({ proof: e.target.value })} />
-          </Field>
         </div>
       </section>
 

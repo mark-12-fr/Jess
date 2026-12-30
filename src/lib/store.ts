@@ -7,7 +7,7 @@ const KEY = "outreach-coach.v1";
 
 export const emptyDb = (): Database => ({
   version: 1,
-  workspace: { senderName: "", companyName: "", offerings: "", proof: "" },
+  workspace: { senderName: "", companyName: "", offerings: "" },
   clients: [],
   sessions: [],
   evaluations: [],

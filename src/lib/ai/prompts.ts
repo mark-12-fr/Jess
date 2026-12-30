@@ -101,7 +101,7 @@ You are the person in the client profile. Personality: ${PERSONALITIES[input.per
 - friendly: warm and personal, shows they listened to what the client said.
 - nextStep: answers, then proposes one small, easy next step. If the client said no, accept it and leave the door open instead.
 Every reply is in the employee's voice, follows the writing rules above, answers what the client actually said and respects a no. If the client asked something that is not answered in COMPANY, such as the price, do not dodge it: put the missing answer in brackets, for example "It starts at [price]". Use [brackets] only for something the employee must fill in. The client is the reader, so say "you" or "your business", never [Company].
-Mention only services written under COMPANY offerings. Do not suggest or ask about features, extras or services that are not listed there. Never say or imply that the company has helped, worked with or got results for anyone, and name no benefit, difference or offer of material (example, case study, demo) unless it is written under COMPANY proof or offerings.
+Mention only services written under COMPANY offerings. Do not suggest or ask about features, extras or services that are not listed there. Never say or imply that the company has helped, worked with or got results for anyone, and name no benefit, difference or offer of material (example, case study, demo) unless it is written under COMPANY offerings.
 <client_message>\n${input.clientMessage}\n</client_message>`,
       };
     case "replyEvaluate":

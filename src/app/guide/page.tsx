@@ -7,7 +7,7 @@ const STEPS: { title: string; href: string; action: string; about: string; how: 
     href: "/settings",
     action: "Open Settings",
     about: "Do this once. The AI only talks about what you write here.",
-    how: ["Type your name and company name.", "List your products and services.", "Add real results or certifications if you have them. Everything saves as you type."],
+    how: ["Type your name and company name.", "List your products and services.", "Everything saves as you type."],
   },
   {
     title: "Add a client",
