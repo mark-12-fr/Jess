@@ -1,11 +1,12 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Shape } from "@/components/Form3D";
-import { ClientSelect, DemoTag, ErrorBox, Field, Loading, PageTitle, ProfileWarning, Tag } from "@/components/ui";
+import { ClientSelect, DemoTag, ErrorBox, Field, Loading, PageTitle, ProfileWarning, Suggestion, Tag } from "@/components/ui";
 import { ReportView, Transcript } from "@/components/views";
 import { ai } from "@/lib/api";
+import type { Output } from "@/lib/ai/schemas";
 import { formatDate } from "@/lib/stats";
 import { clientLabel, getDb, newId, now, update, useDb } from "@/lib/store";
 import { CHANNELS, CLIENT_TYPES, MODES, PERSONALITIES, type Channel, type Mode, type Personality, type Session } from "@/lib/types";
@@ -23,6 +24,12 @@ const request = (s: Session, turns = s.turns) => ({
   turns: turns.map(({ role, text }) => ({ role, text })),
 });
 
+const IDEAS = [
+  ["askQuestion", "Ask a question"],
+  ["showBenefit", "Show the benefit"],
+  ["suggestStep", "Suggest a next step"],
+] as const;
+
 /** Sessions with a request in flight, so leaving and returning does not send it twice. */
 const inFlight = new Set<string>();
 
@@ -37,6 +44,8 @@ export default function Practice() {
   const [opening, setOpening] = useState("");
   const [focus, setFocus] = useState(params.get("focus") ?? "");
   const [draft, setDraft] = useState("");
+  const [ideas, setIdeas] = useState<{ at: string; messages: Output<"ideas"> } | null>(null);
+  const replyBox = useRef<HTMLTextAreaElement>(null);
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
 
@@ -77,6 +86,19 @@ export default function Practice() {
       const turnId = s.turns[index].id;
       patch(id, (x) => ({ ...x, turns: x.turns.map((t) => (t.id === turnId ? { ...t, feedback } : t)) }));
     });
+
+  const suggest = () =>
+    guard(sessionId, async () => {
+      const s = find(sessionId)!;
+      setStage("Thinking of messages…");
+      const messages = await ai<"ideas">({ task: "ideas", ...request(s) });
+      setIdeas({ at: `${s.id}:${s.turns.length}`, messages });
+    });
+
+  function fill(text: string) {
+    setDraft(text);
+    replyBox.current?.focus();
+  }
 
   function start() {
     const client = db.clients.find((c) => c.id === clientId);
@@ -209,6 +231,9 @@ export default function Practice() {
   const awaitingClient = last?.role === "employee";
   const needsFeedback = session.status === "active" && session.mode === "training" && session.turns.some((t, i) => t.role === "employee" && !t.feedback && i >= session.turns.length - 2);
 
+  // Ideas are only good for the conversation they were written for.
+  const shownIdeas = ideas?.at === `${session.id}:${session.turns.length}` ? ideas.messages : null;
+
   return (
     <>
       <PageTitle title={`Practice with ${clientLabel(session.client)}`} form="rings">
@@ -251,7 +276,27 @@ export default function Practice() {
             send();
           }}
         >
+          {shownIdeas && (
+            <div className="pb-2 text-sm">
+              <h2 className="font-semibold">Messages you can try</h2>
+              <p className="text-neutral-600">Pick one, then change it to your own words. Fill in anything highlighted before you send it.</p>
+              <ul className="mt-2 divide-y divide-neutral-200 rounded-lg border border-neutral-200">
+                {IDEAS.map(([key, label]) => (
+                  <li key={key} className="flex flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <div>
+                      <h3 className="font-semibold">{label}</h3>
+                      <Suggestion text={shownIdeas[key]} />
+                    </div>
+                    <button type="button" className="btn-ghost shrink-0" aria-label={`Use this message: ${label}`} onClick={() => fill(shownIdeas[key])}>
+                      Use this
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <textarea
+            ref={replyBox}
             className="input"
             rows={3}
             maxLength={6000}
@@ -262,10 +307,18 @@ export default function Practice() {
             onKeyDown={(e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && !awaitingClient && send()}
           />
           <div className="flex flex-wrap justify-between gap-2">
-            {session.mode === "training" && replies > 0 ? (
-              <button type="button" className="btn-ghost" disabled={busy} onClick={retryAnswer}>
-                Change my last reply
-              </button>
+            {/* Assessment is scored without help. */}
+            {session.mode === "training" ? (
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn-ghost" disabled={busy || awaitingClient} onClick={suggest}>
+                  Give me message ideas
+                </button>
+                {replies > 0 && (
+                  <button type="button" className="btn-ghost" disabled={busy} onClick={retryAnswer}>
+                    Change my last reply
+                  </button>
+                )}
+              </div>
             ) : (
               <span />
             )}

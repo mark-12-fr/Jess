@@ -45,6 +45,11 @@ export async function POST(request: Request) {
     // Long dashes are the most obvious "a machine wrote this" tell in a message meant to be sent.
     const tidy = (text: string) => text.replace(/\s*—\s*|\s+–\s+/g, ", ");
     if ("example" in result) result.example = tidy(result.example);
+    if ("askQuestion" in result) {
+      result.askQuestion = tidy(result.askQuestion);
+      result.showBenefit = tidy(result.showBenefit);
+      result.suggestStep = tidy(result.suggestStep);
+    }
     if ("suggestedReplies" in result) {
       const { short, friendly, nextStep } = result.suggestedReplies;
       result.suggestedReplies = { short: tidy(short), friendly: tidy(friendly), nextStep: tidy(nextStep) };

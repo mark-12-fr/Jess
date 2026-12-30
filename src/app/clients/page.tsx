@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DemoTag, Empty, Field, PageTitle, Tag } from "@/components/ui";
-import { Tilt } from "@/components/motion";
 import { blankClient, clientLabel, newId, now, update, useDb } from "@/lib/store";
 import type { Client } from "@/lib/types";
 
@@ -102,62 +101,60 @@ export default function Clients() {
       {!db.clients.length && !editing && <Empty>No clients yet.</Empty>}
 
       {shown.map((c) => (
-        <Tilt key={c.id}>
-          <article className="card space-y-3">
-            <div className="space-y-5">
-              <div>
-                <h2 className="heading">{clientLabel(c)}</h2>
-                <p className="text-sm text-neutral-500">{[c.jobTitle, c.industry].filter(Boolean).join(" · ")}</p>
-                <p className="mt-3 flex flex-wrap gap-1.5">
-                  <DemoTag show={c.isDemo} />
-                  {c.sequenceStage && <Tag>{c.sequenceStage}</Tag>}
-                </p>
+        <article key={c.id} className="card space-y-3 transition-shadow duration-500 hover:shadow-[0_18px_40px_-22px_rgb(23_53_43/0.35)]">
+          <div className="space-y-5">
+            <div>
+              <h2 className="heading">{clientLabel(c)}</h2>
+              <p className="text-sm text-neutral-500">{[c.jobTitle, c.industry].filter(Boolean).join(" · ")}</p>
+              <p className="mt-3 flex flex-wrap gap-1.5">
+                <DemoTag show={c.isDemo} />
+                {c.sequenceStage && <Tag>{c.sequenceStage}</Tag>}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Link className="btn" href={`/practice?client=${c.id}`}>
+                  Practice
+                </Link>
+                <Link className="btn-ghost" href={`/analysis?client=${c.id}`}>
+                  Analyze
+                </Link>
+                <Link className="btn-ghost" href={`/evaluator?client=${c.id}&tab=reply`}>
+                  Client replied
+                </Link>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-2">
-                  <Link className="btn" href={`/practice?client=${c.id}`}>
-                    Practice
-                  </Link>
-                  <Link className="btn-ghost" href={`/analysis?client=${c.id}`}>
-                    Analyze
-                  </Link>
-                  <Link className="btn-ghost" href={`/evaluator?client=${c.id}&tab=reply`}>
-                    Client replied
-                  </Link>
-                </div>
-                <div className="-mx-3 flex flex-wrap sm:mx-0">
-                  <button className="btn-quiet" aria-expanded={viewing === c.id} onClick={() => setViewing(viewing === c.id ? "" : c.id)}>
-                    {viewing === c.id ? "Hide" : "View"}
-                  </button>
-                  <button
-                    className="btn-quiet"
-                    onClick={() => {
-                      setEditing(c);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button className="btn-danger" onClick={() => remove(c)}>
-                    Delete
-                  </button>
-                </div>
+              <div className="-mx-3 flex flex-wrap sm:mx-0">
+                <button className="btn-quiet" aria-expanded={viewing === c.id} onClick={() => setViewing(viewing === c.id ? "" : c.id)}>
+                  {viewing === c.id ? "Hide" : "View"}
+                </button>
+                <button
+                  className="btn-quiet"
+                  onClick={() => {
+                    setEditing(c);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  Edit
+                </button>
+                <button className="btn-danger" onClick={() => remove(c)}>
+                  Delete
+                </button>
               </div>
             </div>
-            {viewing === c.id && (
-              <dl className="grid gap-4 border-t border-neutral-200 pt-5 text-sm sm:grid-cols-2">
-                {[...SHORT, ...LONG]
-                  .filter(([key]) => c[key])
-                  .map(([key, label]) => (
-                    <div key={key}>
-                      <dt className="label">{label.replace(" *", "")}</dt>
-                      <dd className="break-words whitespace-pre-wrap">{c[key]}</dd>
-                    </div>
-                  ))}
-              </dl>
-            )}
-          </article>
-        </Tilt>
+          </div>
+          {viewing === c.id && (
+            <dl className="grid gap-4 border-t border-neutral-200 pt-5 text-sm sm:grid-cols-2">
+              {[...SHORT, ...LONG]
+                .filter(([key]) => c[key])
+                .map(([key, label]) => (
+                  <div key={key}>
+                    <dt className="label">{label.replace(" *", "")}</dt>
+                    <dd className="break-words whitespace-pre-wrap">{c[key]}</dd>
+                  </div>
+                ))}
+            </dl>
+          )}
+        </article>
       ))}
     </>
   );

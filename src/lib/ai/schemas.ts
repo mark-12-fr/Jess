@@ -65,6 +65,12 @@ export const reportSchema = z.object({
   }),
 });
 
+export const ideasSchema = z.object({
+  askQuestion: z.string().describe("the employee's message: answers the client, then asks one sharp question about their work or need"),
+  showBenefit: z.string().describe("the employee's message: answers the client, then gives one concrete reason it matters for their role"),
+  suggestStep: z.string().describe("the employee's message: answers the client, then proposes one small, easy next step, or politely leaves the door open if they said no"),
+});
+
 export const replyAnalysisSchema = z.object({
   intent: z.string(),
   tone: z.string(),
@@ -97,6 +103,7 @@ export const outputs = {
   example: exampleSchema,
   clientTurn: clientTurnSchema,
   coach: coachSchema,
+  ideas: ideasSchema,
   report: reportSchema,
   replyAnalyze: replyAnalysisSchema,
   replyEvaluate: messageEvaluationSchema,
@@ -142,6 +149,7 @@ const inputs = z.discriminatedUnion("task", [
   z.object({ task: z.literal("example"), ...base, message: required(6000) }),
   z.object({ task: z.literal("clientTurn"), ...sim }),
   z.object({ task: z.literal("coach"), ...sim }),
+  z.object({ task: z.literal("ideas"), ...sim }),
   z.object({ task: z.literal("report"), ...sim }),
   z.object({ task: z.literal("replyAnalyze"), ...base, clientMessage: required(8000) }),
   z.object({ task: z.literal("replyEvaluate"), ...base, clientMessage: required(8000), message: required(6000) }),

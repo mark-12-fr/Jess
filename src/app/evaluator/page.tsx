@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Bullets, ClientSelect, DemoTag, ErrorBox, Field, Loading, PageTitle, ProfileWarning, Segmented, useAction } from "@/components/ui";
+import { Bullets, ClientSelect, DemoTag, ErrorBox, Field, Loading, PageTitle, ProfileWarning, Segmented, Suggestion, useAction } from "@/components/ui";
 import { EvaluationView } from "@/components/views";
 import { ai } from "@/lib/api";
 import { clientLabel, newId, now, update, useDb } from "@/lib/store";
@@ -178,9 +178,7 @@ function RealClientReply({ client, channel }: { client: Client; channel: Channel
                 <li key={o.label} className="grid gap-3 py-5 last:pb-0 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
                   <div>
                     <h4 className="text-sm font-semibold">{o.label}</h4>
-                    <p className="mt-1.5 max-w-[65ch] text-sm whitespace-pre-wrap">
-                      {o.text.split(/(\[[^\]]+\])/).map((part, i) => (i % 2 ? <mark key={i} className="rounded bg-amber-100 px-1 text-amber-900">{part}</mark> : part))}
-                    </p>
+                    <Suggestion text={o.text} />
                   </div>
                   <button className="btn-ghost justify-self-start" aria-pressed={draft === o.text} aria-label={`Use this reply: ${o.label}`} onClick={() => setDraft(o.text)}>
                     {draft === o.text ? "In your draft" : "Use this"}

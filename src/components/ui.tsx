@@ -192,6 +192,23 @@ export function Bullets({ title, items }: { title: string; items: string[] | str
   );
 }
 
+/** A suggested message. Parts in [brackets] are highlighted: the employee must fill them in. */
+export function Suggestion({ text }: { text: string }) {
+  return (
+    <p className="mt-1.5 max-w-[65ch] text-sm whitespace-pre-wrap">
+      {text.split(/(\[[^\]]+\])/).map((part, i) =>
+        i % 2 ? (
+          <mark key={i} className="rounded bg-amber-100 px-1 text-amber-900">
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
+}
+
 export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="card text-center text-sm text-neutral-500">{children}</p>;
 }

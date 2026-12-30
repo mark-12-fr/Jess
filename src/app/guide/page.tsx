@@ -35,7 +35,7 @@ const STEPS: { title: string; href: string; action: string; about: string; how: 
     href: "/practice",
     action: "Open AI Practice Room",
     about: "The AI plays the client. The real client never sees this.",
-    how: ["Select a client, the kind of client you want to face, and when you want feedback.", "Press “Start practice” and reply as you would in real life.", "Press “Finish and see my score” when you are done."],
+    how: ["Select a client, the kind of client you want to face, and when you want feedback.", "Press “Start practice” and reply as you would in real life. Stuck? With tips on, press “Give me message ideas”.", "Press “Finish and see my score” when you are done."],
   },
   {
     title: "Answer a real client",

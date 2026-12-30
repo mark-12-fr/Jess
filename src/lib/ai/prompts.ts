@@ -17,6 +17,8 @@ const VOICE = `How any message you write for the employee must read:
 - To convince: first answer or acknowledge exactly what they said, then give ONE concrete reason it matters for their role, taken only from COMPANY or the profile, then ask for one small, easy next step or ask one sharp question.
 - Persuade with relevance and honesty only. No flattery, false urgency or pressure. If they clearly say no, accept it politely and leave the door open.`;
 
+const HONEST = `Mention only services written under COMPANY offerings. Do not suggest or ask about features, extras or services that are not listed there. Never say or imply that the company has helped, worked with or got results for anyone, and name no benefit, difference or offer of material (example, case study, demo) unless it is written under COMPANY offerings.`;
+
 const RUBRIC = `Scoring (0-100): 30 = poor, 50 = average, 70 = solid, 85 = excellent. Above 92 only if you could not name any improvement. Be a strict grader: a competent but ordinary message scores 55-70. A criterion above 80 needs a specific quality you can quote; if your improvements mention a criterion, it cannot score above 75. Do not reward length: padded or overlong messages score lower on naturalness and engagement. Judge only what the employee actually wrote.`;
 
 const BEHAVIOUR: Record<Personality, string> = {
@@ -86,6 +88,19 @@ You are the person in the client profile. Personality: ${PERSONALITIES[input.per
 <conversation>\n${transcript(input.turns)}\n</conversation>
 \nEvaluate only the LAST employee message, in the context of the conversation. Give one or two sentences each for what was done well, what needs improvement, and a practical recommendation for the next response.`,
       };
+    case "ideas":
+      return {
+        system: `${RULES}\n\n${VOICE}`,
+        user: `${data(input)}\nSimulated client personality: ${PERSONALITIES[input.personality]}
+${input.focus ? `Practice focus: ${input.focus}\n` : ""}<conversation>\n${transcript(input.turns)}\n</conversation>
+\nWrite three messages the EMPLOYEE could send to the CLIENT now to make the client more interested. They must differ in approach, not only in wording.
+- You are writing as the employee. Never greet or address the client by the employee's own name.
+- If the client has written, start by answering their last message, including every question in it. Never repeat their words or questions back to them. Where COMPANY does not give the answer, such as a price or a timeline, leave it in brackets, for example "It starts at [price] and takes about [timeline]."
+- If the client has clearly said no, all three accept it politely.
+- The client is the reader, so say "you" or "your business", never [Company]. Use [brackets] only for something the employee must fill in.
+- No past work is recorded, so never mention a site, project, sample or result of ours. If the client asks for proof, ask what would help them decide, or leave [your proof] for the employee to fill in.
+${HONEST}`,
+      };
     case "report":
       return {
         system: `${RULES}\n\n${RUBRIC}`,
@@ -101,7 +116,7 @@ You are the person in the client profile. Personality: ${PERSONALITIES[input.per
 - friendly: warm and personal, shows they listened to what the client said.
 - nextStep: answers, then proposes one small, easy next step. If the client said no, accept it and leave the door open instead.
 Every reply is in the employee's voice, follows the writing rules above, answers what the client actually said and respects a no. If the client asked something that is not answered in COMPANY, such as the price, do not dodge it: put the missing answer in brackets, for example "It starts at [price]". Use [brackets] only for something the employee must fill in. The client is the reader, so say "you" or "your business", never [Company].
-Mention only services written under COMPANY offerings. Do not suggest or ask about features, extras or services that are not listed there. Never say or imply that the company has helped, worked with or got results for anyone, and name no benefit, difference or offer of material (example, case study, demo) unless it is written under COMPANY offerings.
+${HONEST}
 <client_message>\n${input.clientMessage}\n</client_message>`,
       };
     case "replyEvaluate":

@@ -41,6 +41,37 @@ select.input {
   background-repeat: no-repeat;
 }
 
+/* The open list, drawn to match the app. Browsers without base-select keep their own list. */
+@supports (appearance: base-select) {
+  select.input,
+  select.input::picker(select) { appearance: base-select; }
+  select.input::picker-icon { display: none; }
+  /* Long names stop before the arrow. */
+  select.input { overflow: clip; overflow-clip-margin: content-box; }
+  select.input:open { @apply border-pine ring-3 ring-pine/10; }
+
+  select.input::picker(select) {
+    @apply my-1.5 max-h-[min(24rem,50dvh)] rounded-xl border border-neutral-200 bg-white p-1.5;
+    max-width: anchor-size(width);
+    box-shadow: 0 18px 40px -16px rgb(23 53 43 / 0.28);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 160ms, translate 160ms, overlay 160ms allow-discrete, display 160ms allow-discrete;
+  }
+  select.input:open::picker(select) { opacity: 1; translate: 0 0; }
+  @starting-style {
+    select.input:open::picker(select) { opacity: 0; translate: 0 -4px; }
+  }
+
+  select.input option {
+    @apply flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm wrap-anywhere whitespace-normal text-neutral-700 outline-none lg:min-h-10;
+  }
+  select.input option:hover,
+  select.input option:focus-visible { @apply bg-neutral-100 text-ink; }
+  select.input option:checked { @apply bg-pine/8 font-medium text-pine; }
+  select.input option::checkmark { order: 1; }
+}
+
 @utility heading { @apply font-display text-xl leading-snug; }
 @utility card { @apply rounded-xl border border-neutral-200 bg-white p-5 md:p-7; }
 @utility btn-base { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-10; }
